@@ -28,14 +28,14 @@ pub fn get_dev_capacity(path: impl AsRef<std::path::Path>) -> foyer_common::erro
 
     if cfg!(target_os = "linux") {
         let mut size: u64 = 0;
-        let res = unsafe { libc::ioctl(fd, BLKGETSIZE64, &mut size) };
+        let res = unsafe { libc::ioctl(fd, BLKGETSIZE64 as libc::Ioctl, &mut size) };
         if res != 0 {
             return Err(std::io::Error::from_raw_os_error(res).into());
         }
         Ok(size as usize)
     } else if cfg!(target_os = "freebsd") {
         let mut size: u32 = 0;
-        let res = unsafe { libc::ioctl(fd, DIOCGMEDIASIZE, &mut size) };
+        let res = unsafe { libc::ioctl(fd, DIOCGMEDIASIZE as libc::Ioctl, &mut size) };
         if res != 0 {
             return Err(std::io::Error::from_raw_os_error(res).into());
         }
@@ -43,11 +43,11 @@ pub fn get_dev_capacity(path: impl AsRef<std::path::Path>) -> foyer_common::erro
     } else if cfg!(target_os = "macos") {
         let mut block_size: u64 = 0;
         let mut block_count: u64 = 0;
-        let res = unsafe { libc::ioctl(fd, DKIOCGETBLOCKSIZE, &mut block_size) };
+        let res = unsafe { libc::ioctl(fd, DKIOCGETBLOCKSIZE as libc::Ioctl, &mut block_size) };
         if res != 0 {
             return Err(std::io::Error::from_raw_os_error(res).into());
         }
-        let res = unsafe { libc::ioctl(fd, DKIOCGETBLOCKCOUNT, &mut block_count) };
+        let res = unsafe { libc::ioctl(fd, DKIOCGETBLOCKCOUNT as libc::Ioctl, &mut block_count) };
         if res != 0 {
             return Err(std::io::Error::from_raw_os_error(res).into());
         }
